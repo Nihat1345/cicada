@@ -4,12 +4,18 @@
 enum class Command{
   Attach,
   Resume,
+  Registers,
+  Register,
+  Write,
   Error
 };
 
 Command string_as_commmand(std::string str){
   if(str == "attach") return Command::Attach;
   if(str == "continue") return Command::Resume;
+  if(str == "registers") return Command::Registers;
+  if(str == "register") return Command::Register;
+  if(str == "write") return Command::Write;
   else return Command::Error;
 }
 
@@ -27,22 +33,34 @@ std::vector<std::string> split(std::string str , char delimeter){
   return ans;
 }
 
+process proc;
+
 void handle_command(std::string str){
   std::vector<std::string> commands  = split(str, ' ');
-  process proc;
   switch(string_as_commmand(commands[0])){
     case Command::Attach :{proc.attach(commands);} break;
     case Command::Resume:{proc.resume(commands);} break;
+    case Command::Registers:{proc.read_all_registers(commands);}break;
+    case Command::Register: {proc.read_one_register(commands);} break;
+    case Command::Write: {proc.write_register(commands);} break;
     case Command::Error: break;
     default: break;
   }
 }
 
 int main(){
+  struct sigaction sa{};
+  sa.sa_handler = process::signal_handler;
+  sigemptyset(&sa.sa_mask);
+  sa.sa_flags = 0;
+  sigaction(SIGINT,&sa,nullptr);
   std::string command;
   while(command != "quit"){
     std::cout<<"cicada> ";
-    std::getline(std::cin, command);
+    if(!std::getline(std::cin, command)){
+      std::cout<<"\nEOF reached, exiting.\n";
+      break;
+    }
     handle_command(command);
   }
   return 0;
