@@ -30,6 +30,8 @@ public:
 
   struct user_regs_struct read_all_registers(std::vector<std::string>);
   struct user_regs_struct read_one_register(std::vector<std::string>);
+  void read_memory(std::vector<std::string>);
+  void write_memory(std::vector<std::string>);
   void write_register(std::vector<std::string>);
   void update_registers();
   static process* instance;

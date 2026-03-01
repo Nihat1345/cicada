@@ -11,23 +11,23 @@ void process::wait(){
   }
   else if(WIFEXITED(status)){
     std::cerr<<"\nChild is exited unexpectedly\n";
-    exit(-1);
+    std::exit(-1);
   }
   else if(WIFSIGNALED(status)){
     std::cerr<<"\nChild is terminated by a signal\n";
-    exit(-1);
+    std::exit(-1);
   }
 }
 
 struct user_regs_struct process::read_all_registers(std::vector<std::string> commands){
   if(commands.size() > 2){
     std::cerr<<"registers take no arguments\n";
-    exit(-1);
+    std::exit(-1);
   }
 
   if(ptrace(PTRACE_GETREGS,pid_,nullptr,&regs)<0){
     std::perror("Couldn't read registers\n");
-    exit(-1);
+    std::exit(-1);
   }
 
   for(int i = 0; i<18; i++){
@@ -39,12 +39,12 @@ struct user_regs_struct process::read_all_registers(std::vector<std::string> com
 struct user_regs_struct process::read_one_register(std::vector<std::string> commands){
   if(commands.size() > 3){
     std::cerr<<"registers take one arguments\n";
-    exit(-1);
+    std::exit(-1);
   }
 
   if(ptrace(PTRACE_GETREGS,pid_,nullptr,&regs)<0){
     std::perror("Couldn't read one registers\n");
-    exit(-1);
+    std::exit(-1);
   }
   std::string arg = commands[1];
   for(char &c: arg){
@@ -59,7 +59,7 @@ struct user_regs_struct process::read_one_register(std::vector<std::string> comm
 void process::write_register(std::vector<std::string> commands){
   if(commands.size() >3){
     std::cerr<<"Write takes two arguments\n";
-    exit(-1);
+    std::exit(-1);
   }
   uint64_t arg = std::stoull(commands[2]);
 
@@ -87,11 +87,11 @@ void process::write_register(std::vector<std::string> commands){
 void process::attach(std::vector<std::string> commands){
   if(commands.size() < 2){
     std::cerr<<"Not enough arguments\n";
-    exit(-1);
+    std::exit(-1);
   }
   else if(commands.size() > 3){
     std::cerr<<"Attach is expected 1 or 2 arguments but given more\n";
-    exit(-1);
+    std::exit(-1);
   }
   else if(commands.size() == 2){
     pid_ = fork();
@@ -132,6 +132,35 @@ void process::interrupt(int sig){
 
 }
 
+void process::read_memory(std::vector<std::string> commands){
+  if(commands.size() > 2){
+    std::cerr<<"Read take one argument\n";
+    std::exit(-1);
+  }
+  uintptr_t address = static_cast<uintptr_t>(std::stoull(commands[1],nullptr,0));
+  long data;
+  if((data = ptrace(PTRACE_PEEKDATA,pid_,(void*)address,nullptr))<0){
+    std::perror("reading memory is failed\n");
+    std::exit(-1);
+  }
+  else std::cout<<data<<'\n';
+}
+
+void process::write_memory(std::vector<std::string> commands){
+  if(commands.size() !=  3){
+    std::cerr<<"Set takes 3 arguments";
+    std::exit(-1);
+  }
+  uintptr_t address = static_cast<uintptr_t>(std::stoull(commands[1],nullptr,0));
+  long value = static_cast<long>(std::stoull(commands[2],nullptr,0));
+  errno = 0;
+  ptrace(PTRACE_POKEDATA,pid_,(void*)address,value);
+  if(errno != 0){
+    std::perror("writing memory is failed\n");
+    std::exit(-1);
+  }
+}
+
 process* process::instance = nullptr;
 
 void process::signal_handler(int sig){
@@ -141,11 +170,11 @@ void process::signal_handler(int sig){
 void process::resume(std::vector<std::string> command){
   if(command.size() > 1){
     std::cerr<<"Continue takes no argument \n";
-    exit(-1);
+    std::exit(-1);
   }
   if(ptrace(PTRACE_CONT,pid_,nullptr,nullptr)<0){
     std::perror("Couldn't continue\n");
-    exit(-1);
+    std::exit(-1);
   }
   process::wait();
 }

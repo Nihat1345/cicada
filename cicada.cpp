@@ -7,6 +7,8 @@ enum class Command{
   Registers,
   Register,
   Write,
+  Read,
+  Set,
   Error
 };
 
@@ -16,6 +18,8 @@ Command string_as_commmand(std::string str){
   if(str == "registers") return Command::Registers;
   if(str == "register") return Command::Register;
   if(str == "write") return Command::Write;
+  if(str == "read") return Command::Read;
+  if(str == "set") return Command::Set;
   else return Command::Error;
 }
 
@@ -43,6 +47,8 @@ void handle_command(std::string str){
     case Command::Registers:{proc.read_all_registers(commands);}break;
     case Command::Register: {proc.read_one_register(commands);} break;
     case Command::Write: {proc.write_register(commands);} break;
+    case Command::Read:{proc.read_memory(commands);}break;
+    case Command::Set:{proc.write_memory(commands);} break;
     case Command::Error: break;
     default: break;
   }
