@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <wait.h>
+#include <unordered_map>
 #include <vector>
 #include <unistd.h>
 #include <string>
@@ -34,11 +35,17 @@ public:
   void write_memory(std::vector<std::string>);
   void write_register(std::vector<std::string>);
   void update_registers();
+  void breakpoint(std::vector<std::string>);
+  void handle_breakpoint(uintptr_t address);
+  void enable(std::vector<std::string>);
+  void disable(std::vector<std::string>);
+  void step(std::vector<std::string>);
   static process* instance;
   static void signal_handler(int);
 private:
   pid_t pid_ = 0;
   struct user_regs_struct regs;
+  std::unordered_map<uintptr_t,long> breakpoint_;
 
   std::vector<unsigned long long* > regs_arg;
   std::vector<std::string> names = {

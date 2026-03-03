@@ -9,6 +9,10 @@ enum class Command{
   Write,
   Read,
   Set,
+  BreakPoint,
+  Enable,
+  Disable,
+  Step,
   Error
 };
 
@@ -20,6 +24,10 @@ Command string_as_commmand(std::string str){
   if(str == "write") return Command::Write;
   if(str == "read") return Command::Read;
   if(str == "set") return Command::Set;
+  if(str == "breakpoint") return Command::BreakPoint;
+  if(str == "enable") return Command::Enable;
+  if(str == "disable") return Command::Disable;
+  if(str == "step") return Command::Step;
   else return Command::Error;
 }
 
@@ -37,7 +45,7 @@ std::vector<std::string> split(std::string str , char delimeter){
   return ans;
 }
 
-process proc;
+  process proc;
 
 void handle_command(std::string str){
   std::vector<std::string> commands  = split(str, ' ');
@@ -49,6 +57,10 @@ void handle_command(std::string str){
     case Command::Write: {proc.write_register(commands);} break;
     case Command::Read:{proc.read_memory(commands);}break;
     case Command::Set:{proc.write_memory(commands);} break;
+    case Command::BreakPoint:{proc.breakpoint(commands);} break;
+    case Command::Enable:{proc.enable(commands);} break;
+    case Command::Disable:{proc.disable(commands);} break;
+    case Command::Step:{proc.step(commands);} break;
     case Command::Error: break;
     default: break;
   }
